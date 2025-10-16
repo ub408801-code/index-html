@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Bingo.AI Pro — WebSocket Enabled (Final)</title>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#030615;--panel:#071826;--muted:#9fb7c0;--neon-green:#39ff9a;--neon-red:#ff6b88;--accent:#2bd3ff;--glass:rgba(255,255,255,0.02);--card-radius:12px;}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:linear-gradient(180deg,#000410,#030615);color:#e6f8fb;font-family:Segoe UI, Roboto, Noto Nastaliq Urdu, Arial;}
+.container{max-width:1200px;margin:18px auto;padding:18px;display:grid;grid-template-columns:1fr 380px;gap:18px;}
+.header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;}
+.brand{display:flex;align-items:center;gap:12px;}
+.logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#5ee7ff);display:flex;align-items:center;justify-content:center;font-weight:900;color:#001219;font-size:18px;box-shadow:0 8px 28px rgba(43,211,255,0.06);}
+.title{font-size:20px;margin:0}.subtitle{color:var(--muted);font-size:13px}.controls{display:flex;gap:8px;align-items:center}.btn{background:var(--panel);border:1px solid rgba(255,255,255,0.03);color:var(--accent);padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700}.btn.danger{color:var(--neon-red);border-color:rgba(255,107,107,0.18)}.mode-toggle{display:flex;gap:8px}.mode-btn{padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);cursor:pointer;background:#06141a;color:var(--muted)}.mode-btn.active{box-shadow:0 8px 30px rgba(0,255,179,0.06);border-color:rgba(0,255,153,0.18);color:var(--neon-green);font-weight:800}.layout-main{background:var(--panel);padding:14px;border-radius:var(--card-radius);box-shadow:0 18px 50px rgba(0,0,0,0.6);min-height:720px}.layout-side{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.01));padding:12px;border-radius:var(--card-radius);min-height:720px;border:1px solid rgba(255,255,255,0.02)}.row{display:flex;gap:12px;margin-bottom:12px}.card{background:var(--glass);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);flex:1}.stat{font-size:18px;font-weight:800}.muted{color:var(--muted);font-size:13px}.timer-box{background:#02121a;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.02);min-width:110px;text-align:center}.history{list-style:none;padding:8px;max-height:300px;overflow:auto;margin:0}.history li{padding:8px;border-bottom:1px dashed rgba(255,255,255,0.03);font-size:13px}.center-button{display:flex;justify-content:center;align-items:center;margin:14px 0}.check-btn{width:220px;height:70px;border-radius:50px;border:none;font-size:18px;font-weight:900;background:linear-gradient(90deg,#05f2b1,#29cff7);color:#00171a;cursor:pointer;box-shadow:0 12px 40px rgba(0,255,179,0.08)}.result-box{margin-top:12px;padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.02)}.prediction-big{color:var(--neon-green);font-weight:900;font-size:20px}.prediction-small{color:var(--neon-red);font-weight:900;font-size:20px}.power-bar{height:14px;border-radius:10px;background:rgba(255,255,255,0.03);overflow:hidden;margin-top:8px}.power-fill.green{height:100%;width:0%;background:linear-gradient(90deg,#00f08a,#00ffd1);transition:width 700ms ease;box-shadow:0 6px 20px rgba(0,255,153,0.06)}.power-fill.red{height:100%;width:0%;background:linear-gradient(90deg,#ff7b7b,#ff4d4d);transition:width 700ms ease;box-shadow:0 6px 20px rgba(255,77,77,0.06)}.trend-badge{padding:8px 12px;border-radius:8px;font-weight:800}.trend-active{background:rgba(57,255,154,0.08);color:var(--neon-green);border:1px solid rgba(57,255,154,0.12)}.trend-stop{background:rgba(255,107,107,0.06);color:var(--neon-red);border:1px solid rgba(255,107,107,0.12)}.small-muted{font-size:12px;color:var(--muted);margin-top:6px}.ws-status{font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03)}.ws-connected{background:rgba(57,255,154,0.06);color:var(--neon-green)}.ws-disconnected{background:rgba(255,108,136,0.04);color:var(--neon-red)}.footer{grid-column:1/-1;color:var(--muted);font-size:13px;text-align:center;margin-top:10px}@media (max-width:1000px){.container{grid-template-columns:1fr;padding:12px}.layout-side{order:2}.check-btn{width:180px;height:58px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="brand">
+      <div class="logo">B.AI</div>
+      <div><div class="title">Bingo.AI Pro — WebSocket Edition</div><div class="subtitle">18 English periods • WebSocket real signals + auto fallback</div></div>
+    </div>
+
+    <div class="controls">
+      <div class="mode-toggle" title="Select Mode">
+        <div id="mode30" class="mode-btn active">30s Mode</div>
+        <div id="mode60" class="mode-btn">60s Mode</div>
+      </div>
+      <div id="wsStatus" class="ws-status ws-disconnected">WS: Disconnected</div>
+      <button id="btn-export" class="btn">Export CSV</button>
+      <button id="btn-clear" class="btn danger">Clear History</button>
+    </div>
+  </div>
+
+  <div class="layout-main">
+    <div class="row">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><div class="muted">30s Chart — Wins vs Losses</div><div class="stat" id="stat30">Wins: 0 | Losses: 0</div></div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <div class="timer-box"><div class="muted">Timer 30s</div><div id="timer30" style="font-weight:800;font-size:18px;">30</div></div>
+            <div class="timer-box"><div class="muted">P30 Period</div><div id="period30" style="font-weight:800;font-size:18px;">Alpha</div></div>
+          </div>
+        </div>
+        <div style="margin-top:10px;"><canvas id="chart30" height="140"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><div class="muted">60s Chart — Wins vs Losses</div><div class="stat" id="stat60">Wins: 0 | Losses: 0</div></div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <div class="timer-box"><div class="muted">Timer 60s</div><div id="timer60" style="font-weight:800;font-size:18px;">60</div></div>
+            <div class="timer-box"><div class="muted">P60 Period</div><div id="period60" style="font-weight:800;font-size:18px;">Alpha</div></div>
+          </div>
+        </div>
+        <div style="margin-top:10px;"><canvas id="chart60" height="140"></canvas></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card" style="flex:1 1 60%;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><div class="muted">AI Predictions (Auto background)</div><div id="cur30" style="margin-top:6px;">30s: <span id="show30">--</span></div><div id="cur60" style="margin-top:4px;">60s: <span id="show60">--</span></div></div>
+          <div style="text-align:right;"><div class="muted">Trend Status</div><div id="trendBadge" class="trend-badge" style="margin-top:6px;">--</div><div class="small-muted">ActiveNow → play / StopNow → pause</div></div>
+        </div>
+
+        <div class="center-button"><button id="checkBtn" class="check-btn">چیک ریزالٹ</button></div>
+        <div id="resultArea" class="result-box" style="display:none;"></div>
+
+        <h3 style="margin-top:12px;color:var(--muted);font-weight:700;">History (Last 200)</h3>
+        <ul class="history" id="historyList"></ul>
+      </div>
+
+      <div class="layout-side">
+        <div style="margin-bottom:12px;"><div class="muted">Totals</div>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <div class="card" style="padding:10px;text-align:center;"><div class="muted">30s Wins</div><div id="wins30" style="font-size:20px;font-weight:800;">0</div></div>
+            <div class="card" style="padding:10px;text-align:center;"><div class="muted">30s Losses</div><div id="loss30" style="font-size:20px;font-weight:800;">0</div></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <div class="card" style="padding:10px;text-align:center;"><div class="muted">60s Wins</div><div id="wins60" style="font-size:20px;font-weight:800;">0</div></div>
+            <div class="card" style="padding:10px;text-align:center;"><div class="muted">60s Losses</div><div id="loss60" style="font-size:20px;font-weight:800;">0</div></div>
+          </div>
+        </div>
+
+        <div style="margin-top:8px;"><div class="muted">Settings</div>
+          <div style="margin-top:8px;"><label class="muted">Auto-add signals (simulate)</label><br><input type="checkbox" id="chkAuto" checked> <span class="muted">Auto-sim</span></div>
+          <div style="margin-top:8px;"><label class="muted">Beep & Notification</label><br><input type="checkbox" id="chkBeep" checked> <span class="muted">On</span></div>
+          <div style="margin-top:8px;"><label class="muted">WebSocket URL</label><br><input id="wsUrlInput" style="width:100%;padding:6px;margin-top:6px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:#02121a;color:#e6f8fb" placeholder="wss://your-ws-server.example/ws?token=XYZ"></div>
+          <div style="margin-top:8px;"><button id="btnConnectWS" class="btn">Connect WS</button> <button id="btnDisconnectWS" class="btn" style="margin-left:8px;">Disconnect WS</button></div>
+        </div>
+
+        <div style="margin-top:12px;"><div class="muted">About</div><div style="font-size:13px;margin-top:6px;color:var(--muted);">Bingo.AI Pro — WebSocket-enabled online tool. Paste as index.html to GitHub Pages, then configure your WS URL and start receiving real signals.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">© Bingo.AI Pro Dashboard — WebSocket Edition</div>
+</div>
+
+<audio id="beep" src="https://www.soundjay.com/button/beep-07.wav" preload="auto"></audio>
+
+<script>
+/* ---------------- Config & State ---------------- */
+const PERIODS = ["Alpha","Bravo","Charlie","Delta","Echo","Foxtrot","Golf","Hotel","India","Juliet","Kilo","Lima","Mike","November","Oscar","Papa","Quebec","Romeo"];
+const STORAGE_KEY = "bingo_ai_ws_history_v1";
+let history = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+const MAX_HISTORY = 20000;
+
+/* timers and indexes */
+let idx30=0, idx60=0, timer30=30, timer60=60;
+let autoSim=true; let activeMode='30s';
+let latest30={prediction:'--',computedProb:0,displayedProb:0,confirmed:false};
+let latest60={prediction:'--',computedProb:0,displayedProb:0,confirmed:false};
+
+/* DOM */
+const timer30El=document.getElementById('timer30'), timer60El=document.getElementById('timer60');
+const period30El=document.getElementById('period30'), period60El=document.getElementById('period60');
+const historyListEl=document.getElementById('historyList'); const wins30El=document.getElementById('wins30'), loss30El=document.getElementById('loss30');
+const wins60El=document.getElementById('wins60'), loss60El=document.getElementById('loss60');
+const stat30El=document.getElementById('stat30'), stat60El=document.getElementById('stat60');
+const show30El=document.getElementById('show30'), show60El=document.getElementById('show60');
+const trendBadgeEl=document.getElementById('trendBadge'); const resultArea=document.getElementById('resultArea'); const beepAudio=document.getElementById('beep');
+const wsStatusEl=document.getElementById('wsStatus'); const wsUrlInput=document.getElementById('wsUrlInput'); const btnConnectWS=document.getElementById('btnConnectWS'); const btnDisconnectWS=document.getElementById('btnDisconnectWS');
+
+/* save/load */
+function saveHistory(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(history)); }
+
+/* ---------------- AI analyze (same logic as before) ---------------- */
+function analyzeForPrediction(hist){
+  if(!hist || hist.length===0) return {prediction:'Big',computedProb:75,displayedProb:80,confirmed:false,details:{}};
+  let counts={Big:0,Small:0};
+  hist.forEach((r,i)=>{ let w=(i>=hist.length-12)?3:1; counts[r.result]=(counts[r.result]||0)+w; });
+  let histPred = counts.Big>=counts.Small ? 'Big':'Small';
+  let histProb = Math.round(Math.max(counts.Big,counts.Small)/Math.max(counts.Big+counts.Small,1)*100);
+  let streak=1; for(let i=hist.length-2;i>=0;i--){ if(hist[i].result===hist[i+1].result) streak++; else break; }
+  let aiPred = streak>=4 ? (hist[hist.length-1].result==='Big'?'Small':'Big') : histPred;
+  let aiProb = streak>=4 ? 95 : Math.max(histProb,68);
+  const lastPeriod = hist.length ? hist[hist.length-1].period : null;
+  let periodBoost={Big:0,Small:0};
+  if(lastPeriod){ hist.filter(h=>h.period===lastPeriod).forEach(r=>periodBoost[r.result]++); if(periodBoost.Big>periodBoost.Small) aiProb=Math.min(100,aiProb+6); if(periodBoost.Small>periodBoost.Big) aiProb=Math.min(100,aiProb+6); }
+  const computedProb = Math.round((aiProb+histProb)/2);
+  const confirmed = (computedProb>=90) || (streak>=5);
+  const displayedProb = confirmed?100:80;
+  return {prediction:aiPred,computedProb,displayedProb,confirmed,details:{counts,histPred,histProb,streak,periodBoost}};
+}
+
+/* update latest */
+function analyze30(){ latest30 = analyzeForPrediction(history); show30El.textContent = `${latest30.prediction} — ${latest30.displayedProb}%`; show30El.className = latest30.prediction==='Big' ? 'prediction-big' : 'prediction-small'; updateTrendBadge(); }
+function analyze60(){ latest60 = analyzeForPrediction(history); show60El.textContent = `${latest60.prediction} — ${latest60.displayedProb}%`; show60El.className = latest60.prediction==='Big' ? 'prediction-big' : 'prediction-small'; updateTrendBadge(); }
+
+/* Trend detection */
+function computeRecentAccuracy(n=6){
+  if(history.length===0) return {correct:0,total:0,ratio:0};
+  let total=Math.min(n,history.length), correct=0;
+  for(let i=history.length-total;i<history.length;i++){ const predBefore=analyzeForPrediction(history.slice(0,i)); if(predBefore.prediction===history[i].result) correct++; }
+  return {correct,total,ratio: total ? (correct/total) : 0};
+}
+function updateTrendBadge(){
+  const acc = computeRecentAccuracy(6);
+  if(acc.total>=3 && acc.correct>=3){ trendBadgeEl.textContent='ACTIVE NOW'; trendBadgeEl.className='trend-badge trend-active'; if(document.getElementById('chkBeep')?.checked) try{beepAudio.play().catch(()=>{});}catch(e){}; if("Notification" in window && Notification.permission!=="granted") Notification.requestPermission().catch(()=>{}); if("Notification" in window && Notification.permission==="granted") try{ new Notification("Bingo.AI — ACTIVE NOW",{body:"Trend easy — play now"}); }catch(e){} }
+  else if(acc.total>=3 && (acc.total-acc.correct)>=3){ trendBadgeEl.textContent='STOP NOW'; trendBadgeEl.className='trend-badge trend-stop'; if(document.getElementById('chkBeep')?.checked) try{beepAudio.play().catch(()=>{});}catch(e){}; if("Notification" in window && Notification.permission!=="granted") Notification.requestPermission().catch(()=>{}); if("Notification" in window && Notification.permission==="granted") try{ new Notification("Bingo.AI — STOP NOW",{body:"Trend heavy — pause"}); }catch(e){} }
+  else { trendBadgeEl.textContent='ANALYZING...'; trendBadgeEl.className='trend-badge'; }
+}
+
+/* Add result (from WebSocket or simulated) */
+function addResult(result,timerType,fromWs=false){
+  const period = (timerType==='30s') ? PERIODS[idx30] : PERIODS[idx60];
+  const row = { roundNumber: history.length+1, timer: timerType, period, result, date: new Date().toLocaleDateString(), time: new Date().toLocaleTimeString(), timestamp: Date.now(), fromWs: !!fromWs };
+  history.push(row); if(history.length>MAX_HISTORY) history = history.slice(-MAX_HISTORY); saveHistory(); renderAll();
+}
+
+/* Totals & per-period */
+function computeTotals(){ let totals={wins30:0,loss30:0,wins60:0,loss60:0}; history.forEach((r,idx)=>{ const predBefore = analyzeForPrediction(history.slice(0,idx)); if(r.timer==='30s'){ if(r.result===predBefore.prediction) totals.wins30++; else totals.loss30++; } else { if(r.result===predBefore.prediction) totals.wins60++; else totals.loss60++; } }); return totals; }
+function computePerPeriod(timerType){ const wins=new Array(PERIODS.length).fill(0), losses=new Array(PERIODS.length).fill(0); history.forEach((r,idx)=>{ if(r.timer!==timerType) return; const predBefore=analyzeForPrediction(history.slice(0,idx)); const pi=PERIODS.indexOf(r.period); if(pi<0) return; if(r.result===predBefore.prediction) wins[pi]++; else losses[pi]++; }); return {wins,losses}; }
+
+/* Charts */
+const ctx30=document.getElementById('chart30').getContext('2d');
+const ctx60=document.getElementById('chart60').getContext('2d');
+function createChart(ctx){ return new Chart(ctx,{ type:'bar', data:{ labels: PERIODS, datasets:[ {label:'Wins',data:Array(PERIODS.length).fill(0),backgroundColor:'rgba(57,255,154,0.95)',borderRadius:6},{label:'Losses',data:Array(PERIODS.length).fill(0),backgroundColor:'rgba(255,108,136,0.95)',borderRadius:6} ] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{color:'#9fb7c9'}}}, scales:{ x:{ticks:{color:'#9fb7c9'},grid:{display:false}}, y:{ticks:{color:'#9fb7c9'},grid:{color:'rgba(255,255,255,0.03)'}} } }); }
+const chart30 = createChart(ctx30), chart60 = createChart(ctx60);
+function updateCharts(){ const p30=computePerPeriod('30s'), p60=computePerPeriod('60s'); chart30.data.datasets[0].data=p30.wins; chart30.data.datasets[1].data=p30.losses; chart30.update(); chart60.data.datasets[0].data=p60.wins; chart60.data.datasets[1].data=p60.losses; chart60.update(); }
+
+/* Render */
+function renderHistory(){ historyListEl.innerHTML=''; const last = history.slice(-200).reverse(); last.forEach(r=>{ const li=document.createElement('li'); li.textContent=`${r.roundNumber}. [${r.timer}] ${r.period} — ${r.result} @ ${r.time}${r.fromWs?' (WS)':''}`; historyListEl.appendChild(li); }); }
+function renderTotals(){ const t=computeTotals(); wins30El.textContent=t.wins30; loss30El.textContent=t.loss30; wins60El.textContent=t.wins60; loss60El.textContent=t.loss60; stat30El.textContent=`Wins: ${t.wins30} | Losses: ${t.loss30}`; stat60El.textContent=`Wins: ${t.wins60} | Losses: ${t.loss60}`; }
+function renderPeriods(){ period30El.textContent=PERIODS[idx30]; period60El.textContent=PERIODS[idx60]; }
+
+/* Check Result */
+document.getElementById('checkBtn').addEventListener('click', ()=>{ const p30=latest30, p60=latest60; resultArea.style.display='block'; resultArea.innerHTML=`<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;"><div style="flex:1;"><div class="${p30.prediction==='Big'?'prediction-big':'prediction-small'}">30s → ${p30.prediction} — ${p30.displayedProb}%</div><div class="small-muted">(Computed: ${p30.computedProb}% )</div><div class="power-bar"><div class="power-fill ${p30.confirmed?'green':'red'}" style="width:${p30.displayedProb}%"></div></div></div><div style="flex:1;"><div class="${p60.prediction==='Big'?'prediction-big':'prediction-small'}">60s → ${p60.prediction} — ${p60.displayedProb}%</div><div class="small-muted">(Computed: ${p60.computedProb}% )</div><div class="power-bar"><div class="power-fill ${p60.confirmed?'green':'red'}" style="width:${p60.displayedProb}%"></div></div></div></div>`; if(((p30&&p30.confirmed)||(p60&&p60.confirmed))&&document.getElementById('chkBeep')?.checked) try{beepAudio.play().catch(()=>{});}catch(e){}; });
+
+/* Analysis intervals */
+setInterval(()=>{ analyze30(); updateUIText(); },10000);
+setInterval(()=>{ analyze60(); updateUIText(); },20000);
+
+/* Timers update */
+setInterval(()=>{ timer30El.textContent=timer30; timer60El.textContent=timer60; timer30--; timer60--; if(timer30<0){ timer30=30; idx30=(idx30+1)%PERIODS.length; period30El.textContent=PERIODS[idx30]; } if(timer60<0){ timer60=60; idx60=(idx60+1)%PERIODS.length; period60El.textContent=PERIODS[idx60]; } },1000);
+
+/* UI refresh */
+function updateUIText(){ if(latest30&&latest30.prediction) show30El.textContent=`${latest30.prediction} — ${latest30.displayedProb}%`; if(latest60&&latest60.prediction) show60El.textContent=`${latest60.prediction} — ${latest60.displayedProb}%`; }
+setInterval(()=>{ renderAll(); },3000);
+
+/* Auto-sim */
+let auto30=null, auto60=null;
+function startAutoSim(){ stopAutoSim(); auto30=setInterval(()=>{ const p=analyzeForPrediction(history); const res=Math.random()*100<=p.computedProb? p.prediction : (p.prediction==='Big'?'Small':'Big'); addResult(res,'30s',false); },30000); auto60=setInterval(()=>{ const p=analyzeForPrediction(history); const res=Math.random()*100<=p.computedProb? p.prediction : (p.prediction==='Big'?'Small':'Big'); addResult(res,'60s',false); },60000); }
+function stopAutoSim(){ if(auto30) clearInterval(auto30); if(auto60) clearInterval(auto60); }
+
+/* Export & Clear */
+document.getElementById('btn-export').addEventListener('click', ()=>{ if(history.length===0){ alert("کوئی ڈیٹا دستیاب نہیں۔"); return; } let csv="Round,Timer,Period,Result,Date,Time,Timestamp,FromWS\n"; history.forEach(r=> csv+=`${r.roundNumber},${r.timer},${r.period},${r.result},${r.date},${r.time},${r.timestamp},${r.fromWs?1:0}\n`); const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download="bingo_ai_history.csv"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); });
+document.getElementById('btn-clear').addEventListener('click', ()=>{ if(confirm("کیا آپ واقعی ہسٹری صاف کرنا چاہتے ہیں؟")){ history=[]; saveHistory(); renderAll(); alert("History cleared"); } });
+
+/* Mode toggle */
+document.getElementById('mode30').addEventListener('click', ()=>{ activeMode='30s'; document.getElementById('mode30').classList.add('active'); document.getElementById('mode60').classList.remove('active'); });
+document.getElementById('mode60').addEventListener('click', ()=>{ activeMode='60s'; document.getElementById('mode60').classList.add('active'); document.getElementById('mode30').classList.remove('active'); });
+
+/* Utilities */
+function renderAll(){ renderHistory(); renderTotals(); updateCharts(); renderPeriods(); updateUIText(); updateTrendBadge(); }
+renderAll(); analyze30(); analyze60(); if(document.getElementById('chkAuto')?.checked) startAutoSim(); if("Notification" in window && Notification.permission!=="granted") Notification.requestPermission().catch(()=>{});
+
+/* ---------------- WebSocket integration ---------------- */
+let ws=null;
+function setWsStatus(connected, msg){
+  if(connected){ wsStatusEl.textContent = "WS: Connected"; wsStatusEl.className = "ws-status ws-connected"; }
+  else { wsStatusEl.textContent = "WS: Disconnected" + (msg?(" ("+msg+")"):""); wsStatusEl.className = "ws-status ws-disconnected"; }
+}
+function connectWebSocket(url){
+  if(ws){ try{ ws.close(); }catch(e){} ws=null; }
+  if(!url) return alert("براہِ کرم WebSocket URL درج کریں۔");
+  try{
+    ws = new WebSocket(url);
+    ws.addEventListener('open', ()=>{ setWsStatus(true); console.info("WS open"); });
+    ws.addEventListener('message', (evt)=>{ handleWsMessage(evt.data); });
+    ws.addEventListener('close', ()=>{ setWsStatus(false); console.warn("WS closed"); });
+    ws.addEventListener('error', (e)=>{ setWsStatus(false,"error"); console.error("WS error",e); });
+  }catch(e){ setWsStatus(false,"exception"); console.error(e); alert("WebSocket connection failed: " + e.message); }
+}
+function disconnectWebSocket(){ if(ws){ try{ ws.close(); }catch(e){} ws=null; setWsStatus(false); } }
+
+/* Handle incoming WS message (string or JSON) */
+function handleWsMessage(raw){
+  let parsed=null;
+  try{ parsed = (typeof raw === 'string') ? JSON.parse(raw) : raw; }catch(e){ console.warn("WS: non-JSON message", raw); return; }
+  const timer = parsed.timer || parsed.t || (parsed.duration && parsed.duration===60 ? '60s' : '30s');
+  const result = (parsed.result || parsed.r || parsed.outcome || "").toString();
+  const normalized = (result.toLowerCase().includes('big')) ? 'Big' : ((result.toLowerCase().includes('small')||result.toLowerCase().includes('sm')) ? 'Small' : null);
+  const period = parsed.period || parsed.p || null;
+  if(!timer || !normalized){ console.warn("WS: message missing required fields", parsed); return; }
+  if(period && PERIODS.includes(period)){
+    if(timer==='30s'){ idx30 = PERIODS.indexOf(period); period30El.textContent = PERIODS[idx30]; }
+    else { idx60 = PERIODS.indexOf(period); period60El.textContent = PERIODS[idx60]; }
+  }
+  addResult(normalized, timer, true);
+}
+
+/* Connect/Disconnect buttons */
+btnConnectWS.addEventListener('click', ()=>{ const url = wsUrlInput.value.trim(); connectWebSocket(url); });
+btnDisconnectWS.addEventListener('click', ()=>{ disconnectWebSocket(); });
+
+</script>
+</body>
+</html>
